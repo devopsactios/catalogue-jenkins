@@ -7,7 +7,7 @@ pipeline {
         appVersion = ""
         ACC_ID = "117873461274"
         region = "us-east-1"
-        project = "roboshop"
+        project = "roboshop1"
         component = "catalogue"
 
     }
