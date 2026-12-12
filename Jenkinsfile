@@ -30,6 +30,26 @@ pipeline {
             }
         }
 
+
+        stage('Create ECR repo'){
+            steps{
+                script{
+                    sh """
+                        if aws ecr describe-repositories \
+                          --repository-names ${project}/${component} \
+                          --region ${region} > /dev/null 2>&1; then
+                          echo "ECR repository already exists"
+                        else 
+                            echo "Creating ECR repository..."
+                            aws ecr create-repository \
+                            --repository-name ${project}/${component} \
+                            --region ${region}
+                        fi
+                    """
+                }
+            }
+        }
+
         stage('Build Image'){
             steps{
                 script{
