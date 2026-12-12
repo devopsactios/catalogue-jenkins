@@ -1,6 +1,6 @@
 pipeline {
     agent {
-        lablel 'roboshop'
+        label 'roboshop'
     }
 
     stages {
