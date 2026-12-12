@@ -14,6 +14,16 @@ pipeline {
                 }
             }
         }
+
+        stage('install dependecies'){
+            steps{
+                script{
+                    sh """
+                        npm install 
+                    """
+                }
+            }
+        }
         
     }
 }
