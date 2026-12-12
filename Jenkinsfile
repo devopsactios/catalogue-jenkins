@@ -7,6 +7,9 @@ pipeline {
         appVersion = ""
         ACC_ID = "117873461274"
         region = "us-east-1"
+        project = "roboshop"
+        component = "catalogue"
+
     }
     stages {
         stage ('Read version') {
