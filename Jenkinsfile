@@ -77,16 +77,10 @@ pipeline {
         }
 
 
-        stage ('SonarQube Analysis'){
+        stage("Quality Gate") {
             steps {
-                script {
-                    def scannerHome = tool name: 'sonar-8' // agent configuration
-                    withSonarQubeEnv('sonar-server') { // analysing and uploading to server
-                        sh """
-                        ${scannerHome}/bin/sonar-scanner \
-                         -X
-                        """
-                    }
+            timeout(time: 1, unit: 'HOURS') {
+            waitForQualityGate abortPipeline: true
                 }
             }
         }
