@@ -83,6 +83,19 @@ pipeline {
                                 returnStdout: true
                             ).trim()
 
+
+                            echo "======================================"
+                            echo "Dependabot Security Scan Results"
+                            echo "Repository: ${repoPath}"
+                            echo "HIGH / CRITICAL Vulnerabilities: ${alertCount}"
+                            echo "======================================"
+
+                            if (alertCount.toInteger() > 0) {
+                                error "Dependabot Scan FAILED! Vulnerabilities detected."
+                            } else {
+                                echo "Dependabot Scan PASSED! No HIGH or CRITICAL vulnerabilities found."
+                            }
+
                             
     
                         }
