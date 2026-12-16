@@ -44,6 +44,17 @@ pipeline {
 
         }
 
+        stage("Quality Gate") {
+            steps {
+            timeout(time: 1, unit: 'HOURS') {
+            waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+
+        
+
 
         stage('Create ECR repo'){
             steps{
@@ -76,26 +87,36 @@ pipeline {
             }
         }
 
-
-        stage ('SonarQube Analysis'){
+        stage('Trivy OS Scan') {
             steps {
                 script {
-                    def scannerHome = tool name: 'sonar-8' // agent configuration
-                    withSonarQubeEnv('sonar-server') { // analysing and uploading to server
-                        sh "${scannerHome}/bin/sonar-scanner"
+                    echo "Starting Trivy OS vulnerability scan..."
+
+                    def scanResult = sh(
+                        script: """
+                            trivy image \
+                                --scanners vuln \
+                                --pkg-types os \
+                                --severity HIGH,MEDIUM \
+                                --format table \
+                                --output trivy-os-report.txt \
+                                --exit-code 1 \
+                                ${acc_id}.dkr.ecr.${region}.amazonaws.com/${project}/${component}:${appVersion}
+                        """,
+                        returnStatus: true
+                    )
+
+                    sh 'cat trivy-os-report.txt'
+
+                    if (scanResult != 0) {
+                        error "Trivy OS scan failed. HIGH/MEDIUM vulnerabilities found."
+                    } else {
+                        echo "Trivy OS scan passed!"
                     }
                 }
             }
         }
-
-
-        stage("Quality Gate") {
-            steps {
-            timeout(time: 1, unit: 'HOURS') {
-            waitForQualityGate abortPipeline: true
-                }
-            }
-        }
+        
 
     }
 }
