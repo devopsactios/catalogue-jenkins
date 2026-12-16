@@ -127,6 +127,49 @@ pipeline {
                 }
             }
         }
+
+        stage('Trivy Dockerfile Scan') {
+            steps {
+                script {
+                    echo "Starting Trivy Dockerfile security scan..."
+
+                    def scanResult = sh(
+                        script: """
+                            trivy config \
+                                --severity HIGH,MEDIUM \
+                                --format table \
+                                --output trivy-dockerfile-report.txt \
+                                --exit-code 1 \
+                                    Dockerfile
+                        """,
+                        returnStatus: true
+                    )          
+
+                    if (fileExists('trivy-dockerfile-report.txt')) {
+                    sh 'cat trivy-dockerfile-report.txt'
+                    }
+
+                    if (scanResult != 0) {
+                    error "Trivy found HIGH/MEDIUM misconfigurations. Pipeline failed."
+                    } else {
+                    echo "No HIGH or MEDIUM misconfigurations found. Pipeline continues."
+                    }
+                }
+            }
+        }
+
+
+
+        stage('Push  Image to ECR'){
+            steps{
+                script{
+                    sh """
+                         aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin ${ACC_ID}.dkr.ecr.${region}.amazonaws.com
+                         docker push ${acc_id}.dkr.ecr.us-east-1.amazonaws.com/${project}/${component}:${appVersion}
+                    """
+                }
+            }
+        }
         
 
     }
