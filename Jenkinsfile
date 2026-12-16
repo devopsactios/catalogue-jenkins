@@ -7,7 +7,7 @@ pipeline {
         appVersion = ""
         ACC_ID = "117873461274"
         region = "us-east-1"
-        project = "roboshop1"
+        project = "roboshop"
         component = "catalogue"
 
     }
@@ -107,7 +107,7 @@ pipeline {
                         script: """
                             trivy image \
                                 --scanners vuln \
-                                --pkg-types os \
+                                --vuln-type  os \
                                 --severity HIGH,MEDIUM \
                                 --format table \
                                 --output trivy-os-report.txt \
